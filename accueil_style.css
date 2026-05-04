@@ -1,0 +1,107 @@
+.rouge-script-regular {
+  font-family: "Rouge Script", cursive;
+  font-weight: 400;
+  font-style: normal;
+}
+body {
+      margin: 0;
+      font-family: 'Raleway', sans-serif;
+      background: linear-gradient(to bottom, black, #d81b60);
+      color: white;
+      overflow-x: hidden;
+    }
+
+    /* HERO */
+    header {
+      text-align: center;
+      padding: 120px 20px;
+      animation: fadeInDown 1.5s ease;
+    }
+    header h1 {
+      font-family: "Rouge Script", cursive;
+      font-size: 6rem;
+      margin-bottom: 10px;
+      color: white;
+    }
+    header p {
+      font-size: 1.3rem;
+      color: #f8bbd0;
+      animation: fadeInUp 2s ease;
+    }
+
+    /* SECTION PRODUITS */
+    section {
+      padding: 80px 20px;
+      text-align: center;
+    }
+    section h2 {
+      font-size: 2.5rem;
+      margin-bottom: 40px;
+      color: #ffd1dc;
+      font-family: Verdana, Geneva, Tahoma, sans-serif;
+      animation: fadeInUp 1.5s ease;
+    }
+    .products {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+    .product {
+      background: rgba(255,255,255,0.1);
+      border-radius: 15px;
+      padding: 20px;
+      width: 220px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+      opacity: 0;
+      transform: scale(0.9);
+      transition: all 0.8s ease;
+    }
+    .product.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* CTA */
+    .cta {
+      padding: 60px 20px;
+      text-align: center;
+    }
+    .cta a {
+      display: inline-block;
+      background-color: #f8bbd0;
+      color: #d81b60;
+      padding: 15px 40px;
+      border-radius: 30px;
+      text-decoration: none;
+      font-size: 1.3rem;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+    .cta a::after {
+      content: "➜";
+      position: absolute;
+      right: -30px;
+      transition: transform 0.3s ease;
+      
+    }
+    .cta a:hover {
+      background: #f06292;
+      color: white;
+    }
+    .cta a:hover::after {
+      transform: translateX(8px);
+    }
+    .cta a:active {
+      transform: scale(0.95);
+    }
+
+    /* Animations */
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-50px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(50px); }
+      to { opacity: 1; transform: translateY(0); }
+    }

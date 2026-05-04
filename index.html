@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Rouge+Script&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Petit+Formal+Script&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700&display=swap');
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parfumerie Étoile</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="loader">
+  <div class="spinner"></div>
+  <p>Parfumerie Étoile se prépare...</p>
+</div>
+
+<div id="content" style="display: none;">
+  <header class="header" id="mainHeader">
+    <div class="menu-btn" id="menuBtn">☰</div>
+    <h1 class="site-title">Parfumerie Étoile</h1>
+    <div class="cart-btn" id="cartBtn">
+      🛒 <span id="cart-count">0</span>
+    </div>
+
+    <div class="cart-dropdown" id="cartDropdown">
+      <h4>Mon panier</h4>
+      <div class="cart-items" id="cart-items"></div>
+      <div class="cart-total">Total: <span id="total-price">0</span> FCFA</div>
+      <button class="checkout-btn" id="checkoutBtn">Commander via WhatsApp</button>
+    </div>
+  </header>
+
+  <nav class="menu" id="menu">
+    <div class="close-btn" id="closeBtn">×</div>
+    <div class="menu-links">
+      <a href="#brumes" class="menu-link">Brumes Parfumées</a>
+      <a href="#huiles" class="menu-link">Huiles Parfumées</a>
+      <a href="#parfums" class="menu-link">Parfums</a>
+      <a href="#accessoires" class="menu-link">Accessoires</a>
+    </div>
+    <a href="#contact" class="menu-link">Contact</a>
+  </nav>
+
+  <main class="container">
+    <p class="welcome">💗 Un parfum, c'est l'empreinte de votre âme 💗</p>
+
+    <section id="brumes" class="sect category-section">
+      <div class="category-hero" style="background-image: url('brume5.jpeg');">
+        <div class="hero-overlay">
+          <h2 class="hero-title">Brumes Parfumées</h2>
+          <p class="hero-subtitle">Fraîcheur et légèreté au quotidien</p>
+        </div>
+      </div>
+      <div class="products" id="brumes-list"></div>
+    </section>
+
+    <section id="huiles" class="sect category-section">
+      <div class="category-hero" style="background-image: url('Amber\ Bottle\ Still\ Life.png');">
+        <div class="hero-overlay">
+          <h2 class="hero-title">Huiles Parfumées</h2>
+          <p class="hero-subtitle">L'essence pure du luxe</p>
+        </div>
+      </div>
+      <div class="products" id="huiles-list"></div>
+    </section>
+
+    <section id="parfums" class="sect category-section">
+      <div class="category-hero" style="background-image: url('rose_noir.jpg');">
+        <div class="hero-overlay">
+          <h2 class="hero-title">Parfums</h2>
+          <p class="hero-subtitle">Des fragrances qui marquent les esprits</p>
+        </div>
+      </div>
+      <div class="products" id="parfums-list"></div>
+    </section>
+
+    <section id="accessoires" class="sect category-section">
+      <div class="category-hero" style="background-image: url('WhatsApp\ Image\ 2026-01-11\ at\ 16.05.01\ \(1\).jpeg');">
+        <div class="hero-overlay">
+          <h2 class="hero-title">Accessoires et Produits de beauté</h2>
+          <p class="hero-subtitle">La classe est dans les détails</p>
+        </div>
+      </div>
+      <div class="products" id="accessoires-list"></div>
+    </section>
+  </main>
+
+  <footer id="contact" class="main-footer">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <h2 class="footer-logo-text">Parfumerie Étoile</h2>
+        <p>L'élégance à votre portée.</p>
+        <div class="footer-socials">
+          <a href="https://wa.me/221771861785"><i class="fab fa-whatsapp"></i></a>
+          <a href="https://www.instagram.com/designer3m/"><i class="fab fa-instagram"></i></a>
+        </div>
+      </div>
+      
+      <div class="footer-info">
+        <h3>Coordonnées</h3>
+        <ul>
+          <li><i class="fas fa-phone"></i> +221 77 186 17 85</li>
+          <li><i class="fas fa-map-marker-alt"></i> Dakar, Sénégal</li>
+          <li><i class="fas fa-envelope"></i> contact@parfumerieetoile.com</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2026 Parfumerie Étoile. Tous droits réservés.
+    </div>
+  </footer>
+</div>
+
+<script type="module" src="script.js"></script>
+</body>
+</html>
