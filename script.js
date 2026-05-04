@@ -23,7 +23,7 @@ const db = getFirestore(app);
 // -----------------------------
 // État global et Helpers
 // -----------------------------
-let cart = JSON.parse(localStorage.getItem('parfumerie_cart')) || [];;
+let cart = [];;
 const $ = id => document.getElementById(id);
 const q = sel => document.querySelector(sel);
 const qa = sel => Array.from(document.querySelectorAll(sel));
@@ -81,6 +81,7 @@ function chargerProduits() {
         const img2 = prod.image2 || img1;
         const img3 = prod.image3 || img1; 
         const img4 = prod.image4 || img1; 
+        const img5=prod.image5||img1;
 
         // Structure HTML modifiée pour supporter le changement d'image sur clic
         const html = `
@@ -88,7 +89,8 @@ function chargerProduits() {
                data-img1="${img1}" 
                data-img2="${img2}" 
                data-img3="${img3}" 
-               data-img4="${img4}">
+               data-img4="${img4}"
+               data-img5="${img5}">
             <div class="product-image-container">
               <img src="${img1}" class="img-display" alt="${nom}" loading="lazy">
             </div>
@@ -127,7 +129,67 @@ function chargerProduits() {
     });
   });
 }
+// Mise à jour visuelle du panier
+function updateCart() {
+  const itemsEl = $("cart-items");
+  const totalEl = $("total-price");
+  const counts = [$("cart-count"), $("cart-count-float")];
 
+  if (!itemsEl || !totalEl) return;
+
+  localStorage.setItem('parfumerie_cart', JSON.stringify(cart));
+
+  itemsEl.innerHTML = "";
+  let total = 0, count = 0;
+
+  if (cart.length === 0) {
+    itemsEl.innerHTML = '<p class="empty-msg">Votre panier est vide.</p>';
+  } else {
+      // Dans le JS, on injecte désormais les bonnes classes CSS !
+    cart.forEach((i, index) => {
+      total += i.price * i.qty;
+      count += i.qty;
+      itemsEl.innerHTML += `
+        <div class="cart-item-row">
+          <div class="cart-item-info">
+            <span class="cart-item-name">${i.name}</span>
+            <span class="cart-item-details">${i.variant} x${i.qty}</span>
+          </div>
+          <span class="cart-item-price">${(i.price * i.qty).toLocaleString()} F</span>
+        </div>`;
+    });
+  }
+
+  counts.forEach(c => { if (c) c.innerText = String(count); });
+  totalEl.innerText = total.toLocaleString();
+}
+
+// Commande WhatsApp & Annulation
+function setupCheckout() {
+  const checkoutBtn = $("checkoutBtn");
+  const clearBtn = $("clearCartBtn");
+
+  if (checkoutBtn) {
+    checkoutBtn.onclick = () => {
+      if (cart.length === 0) return alert("Votre panier est vide !");
+      
+      let msg = " *Nouvelle Commande - Parfumerie Étoile* \n\n";
+      cart.forEach(i => {
+        msg += ` *${i.name}*\n└─ ${i.variant} x${i.qty} = ${i.price * i.qty} FCFA\n\n`;
+      });
+      msg += ` *TOTAL : ${$("total-price").innerText} FCFA*`;
+      
+      window.open(`https://wa.me/221771861785?text=${encodeURIComponent(msg)}`);
+    };
+  }
+
+  if (clearBtn) {
+    clearBtn.onclick = () => {
+        cart = [];
+        updateCart();
+    };
+  }
+}
 // -----------------------------
 // Interactions (Quantité, Options, Panier)
 // -----------------------------
@@ -213,55 +275,6 @@ function activerInteractions() {
   });
 }
 
-
-// -----------------------------
-// Mise à jour de l'UI du Panier
-// -----------------------------
-function updateCart() {
-  const itemsEl = $("cartItems");
-  const totalEl = $("cartTotal");
-  const counts = [$("cart-count"), $("cart-count-float")];
-
-  if (!itemsEl || !totalEl) return;
-
-  // SAUVEGARDE LOCALE : On enregistre le panier pour ne pas le perdre au rafraîchissement
-  localStorage.setItem('parfumerie_cart', JSON.stringify(cart));
-
-  itemsEl.innerHTML = "";
-  let total = 0, count = 0;
-
-  cart.forEach((i, index) => {
-    total += i.price * i.qty;
-    count += i.qty;
-    itemsEl.innerHTML += `
-      <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-size:0.9rem; border-bottom:1px solid #eee; padding-bottom:5px;">
-        <span><strong>${i.name}</strong><br><small>${i.variant} x${i.qty}</small></span>
-        <span>${(i.price * i.qty).toLocaleString()} FCFA</span>
-      </div>`;
-  });
-
-  counts.forEach(c => { if (c) c.innerText = String(count); });
-  totalEl.innerText = total.toLocaleString() + " FCFA";
-}
-
-// -----------------------------
-// WhatsApp Checkout
-// -----------------------------
-function setupCheckout() {
-  const checkoutBtn = document.querySelector(".checkout-btn");
-  if (!checkoutBtn) return;
-  checkoutBtn.onclick = () => {
-    if (cart.length === 0) return alert("Votre panier est vide !");
-    
-    let msg = "Bonjour Parfumerie Étoile, je souhaite commander :\n\n";
-    cart.forEach(i => {
-      msg += `• ${i.name} (${i.variant}) x${i.qty} : ${i.price * i.qty} FCFA\n`;
-    });
-    msg += `\n*TOTAL : ${$("cartTotal").innerText}*`;
-    
-    window.open(`https://wa.me/221771861785?text=${encodeURIComponent(msg)}`);
-  };
-}
 
 // -----------------------------
 // UI Handlers (Menu & Panier)

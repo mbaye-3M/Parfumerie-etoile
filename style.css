@@ -53,7 +53,7 @@ a, button, .option, .menu-btn, .cart-btn, .menu-link, .floating-cart, .close-btn
   text-align: center; 
   font-family: "Rouge Script", cursive; 
   font-size: 2rem; 
-  margin-top: 120px;
+  margin-top: 20px;
   color: var(--primary);
   animation: appear 1.5s ease-out;
 }
@@ -197,6 +197,60 @@ a, button, .option, .menu-btn, .cart-btn, .menu-link, .floating-cart, .close-btn
   transform: translateY(-10px); 
   box-shadow: 0 15px 30px rgba(0,0,0,0.1);
 }
+/* Style du Panier Dropdown */
+.cart-dropdown {
+  position: absolute; /* Le détache pour qu'il flotte par-dessus le site */
+  top: 70px; /* L'écarte vers le bas sous l'icône */
+  right: 5%; /* L'aligne à droite de l'écran */
+  background-color: white; /* Indispensable sinon il est transparent ! */
+  padding: 15px;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  min-width: 300px;
+  display: none; /* Le cache par défaut, ton JS l'ouvrira au clic */
+  z-index: 3000; /* Force l'affichage au premier plan */
+  color: #333; /* S'assure que le texte est bien lisible */
+}
+.cart-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.cart-item-name { font-weight: bold; font-size: 0.9rem; display: block; }
+.cart-item-details { color: #888; font-size: 0.8rem; }
+.cart-item-price { font-weight: bold; color: #d4af37; } /* Couleur Or pour le prix */
+
+.cart-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.checkout-btn {
+  flex: 2;
+  background: #25D366; /* Vert WhatsApp */
+  color: white;
+  border: none;
+  padding: 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.clear-cart-btn {
+  flex: 1;
+  background: #ffeded;
+  color: #ff4444;
+  border: 1px solid #ff4444;
+  padding: 10px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.empty-msg { text-align: center; color: #aaa; padding: 20px 0; }
 
 /* --- AFFICHAGE IMAGE HARMONIEUX (FINI LE ZOOM) --- */
 .product-image-container {
@@ -307,17 +361,7 @@ a, button, .option, .menu-btn, .cart-btn, .menu-link, .floating-cart, .close-btn
   background: #b71c46; 
 }
 
-/* --- 6. PANIER & FOOTER (NETTOYÉS ET OPTIMISÉS) --- */
-/* Panier Dropdown */
-.cart-dropdown {
-  position: absolute; 
-  top: 70px; right: 5%; 
-  width: 320px; background: white; 
-  padding: 20px; border-radius: 15px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-  display: none; z-index: 3000;
-}
-
+/* --- 6. PANIER & FOOTER (NETTOYÉS ET OPTIMISÉS) --- 
 /* Panier Flottant */
 .floating-cart {
   position: fixed; 
@@ -329,11 +373,6 @@ a, button, .option, .menu-btn, .cart-btn, .menu-link, .floating-cart, .close-btn
   box-shadow: 0 5px 20px rgba(216, 27, 96, 0.4);
 }
 
-#cart-count-float {
-  position: absolute; top: -5px; right: -5px;
-  background: var(--dark); color: white;
-  font-size: 0.7rem; padding: 4px 7px; border-radius: 50%;
-}
 
 /* Footer Noir Nettoyé */
 .main-footer {
