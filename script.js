@@ -23,7 +23,7 @@ const db = getFirestore(app);
 // -----------------------------
 // État global et Helpers
 // -----------------------------
-let cart = [];
+let cart = JSON.parse(localStorage.getItem('parfumerie_cart')) || [];;
 const $ = id => document.getElementById(id);
 const q = sel => document.querySelector(sel);
 const qa = sel => Array.from(document.querySelectorAll(sel));
@@ -213,6 +213,7 @@ function activerInteractions() {
   });
 }
 
+
 // -----------------------------
 // Mise à jour de l'UI du Panier
 // -----------------------------
@@ -222,6 +223,9 @@ function updateCart() {
   const counts = [$("cart-count"), $("cart-count-float")];
 
   if (!itemsEl || !totalEl) return;
+
+  // SAUVEGARDE LOCALE : On enregistre le panier pour ne pas le perdre au rafraîchissement
+  localStorage.setItem('parfumerie_cart', JSON.stringify(cart));
 
   itemsEl.innerHTML = "";
   let total = 0, count = 0;
