@@ -53,7 +53,7 @@ a, button, .option, .menu-btn, .cart-btn, .menu-link, .floating-cart, .close-btn
   text-align: center; 
   font-family: "Rouge Script", cursive; 
   font-size: 2rem; 
-  margin-top: 20px;
+  margin-top: 45px;
   color: var(--primary);
   animation: appear 1.5s ease-out;
 }

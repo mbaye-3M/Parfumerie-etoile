@@ -81,7 +81,9 @@ function chargerProduits() {
         const img2 = prod.image2 || img1;
         const img3 = prod.image3 || img1; 
         const img4 = prod.image4 || img1; 
-        const img5=prod.image5||img1;
+        const img5 = prod.image5 ||img1;
+        const img6 = prod.image6 ||img1;
+        
 
         // Structure HTML modifiée pour supporter le changement d'image sur clic
         const html = `
@@ -90,7 +92,8 @@ function chargerProduits() {
                data-img2="${img2}" 
                data-img3="${img3}" 
                data-img4="${img4}"
-               data-img5="${img5}">
+               data-img5="${img5}"
+               data-img6="${img6}">
             <div class="product-image-container">
               <img src="${img1}" class="img-display" alt="${nom}" loading="lazy">
             </div>
