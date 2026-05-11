@@ -56,7 +56,7 @@ function chargerProduits() {
       console.log("Mise à jour reçue ! Docs:", querySnapshot.size);
 
       // Vider les sections avant de les remplir
-      ["brumes-list","huiles-list","parfums-list","accessoires-list"].forEach(id => {
+      ["brumes-list","huiles-list","parfums-list","accessoires-list","soins-list"].forEach(id => {
         const el = $(id);
         if (el) el.innerHTML = "";
       });
@@ -116,7 +116,7 @@ function chargerProduits() {
       });
 
       // Messages si catégories vides
-      ["brumes-list","huiles-list","parfums-list","accessoires-list"].forEach(id => {
+      ["brumes-list","huiles-list","parfums-list","accessoires-list","soins-list"].forEach(id => {
         const el = $(id);
         if (el && el.innerHTML.trim() === "") {
           el.innerHTML = "<p style='padding: 0 20px; color: #757575;'>Bientôt disponible.</p>";
