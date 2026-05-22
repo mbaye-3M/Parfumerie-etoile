@@ -56,7 +56,7 @@ function chargerProduits() {
       console.log("Mise à jour reçue ! Docs:", querySnapshot.size);
 
       // Vider les sections avant de les remplir
-      ["brumes-list","huiles-list","parfums-list","accessoires-list","soins-list"].forEach(id => {
+      ["brumes-list","huiles-list","parfums-list","accessoires-list","soins-list","beaute-list"].forEach(id => {
         const el = $(id);
         if (el) el.innerHTML = "";
       });
@@ -116,7 +116,7 @@ function chargerProduits() {
       });
 
       // Messages si catégories vides
-      ["brumes-list","huiles-list","parfums-list","accessoires-list","soins-list"].forEach(id => {
+      ["brumes-list","huiles-list","parfums-list","accessoires-list","soins-list","beaute-list"].forEach(id => {
         const el = $(id);
         if (el && el.innerHTML.trim() === "") {
           el.innerHTML = "<p style='padding: 0 20px; color: #757575;'>Bientôt disponible.</p>";
@@ -176,9 +176,9 @@ function setupCheckout() {
     checkoutBtn.onclick = () => {
       if (cart.length === 0) return alert("Votre panier est vide !");
       
-      let msg = " *Nouvelle Commande - Parfumerie Étoile* \n\n";
+      let msg = " *Bonjour Parfumerie Étoile je souhaite commander* \n\n";
       cart.forEach(i => {
-        msg += ` *${i.name}*\n└─ ${i.variant} x${i.qty} = ${i.price * i.qty} FCFA\n\n`;
+        msg += ` *${i.name}*\n ${i.variant} x${i.qty} = ${i.price * i.qty} FCFA\n\n`;
       });
       msg += ` *TOTAL : ${$("total-price").innerText} FCFA*`;
       
