@@ -146,6 +146,53 @@
       &copy; 2026 Parfumerie Étoile. Tous droits réservés.
     </div>
   </footer>
+  <div id="checkoutModal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" id="closeModalBtn">&times;</span>
+      <h2>Finaliser la commande</h2>
+      
+      <div class="checkout-form">
+        <div class="form-group">
+          <label for="customerName">Nom complet</label>
+          <input type="text" id="customerName" placeholder="Ex: Awa Diop" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="customerPhone">Numéro de téléphone</label>
+          <input type="tel" id="customerPhone" placeholder="Ex: 77 123 45 67" required>
+        </div>
+
+        <div class="form-group">
+          <label for="deliveryLocation">Lieu de livraison</label>
+          <select id="deliveryLocation">
+            <option value="0">Retrait en boutique (Gratuit)</option>
+            <option value="1500">Dakar - Centre / Plateau (1500 FCFA)</option>
+            <option value="2000">Banlieue (Guédiawaye, Pikine...) (2000 FCFA)</option>
+            <option value="3000">Rufisque / Keur Massar (3000 FCFA)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="paymentMethod">Mode de paiement</label>
+          <select id="paymentMethod">
+            <option value="Wave">Wave</option>
+            <option value="Orange Money">Orange Money</option>
+            <option value="Espèces">Espèces à la livraison</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="checkout-summary">
+        <p>Sous-total: <span id="modal-subtotal">0</span> FCFA</p>
+        <p>Livraison: <span id="modal-delivery-fee">0</span> FCFA</p>
+        <h3>Total à payer: <span id="modal-total">0</span> FCFA</h3>
+      </div>
+
+      <button class="confirm-order-btn" id="confirmOrderBtn">
+        <i class="fab fa-whatsapp"></i> Confirmer sur WhatsApp
+      </button>
+    </div>
+  </div>
 </div>
 
 <script type="module" src="script.js"></script>

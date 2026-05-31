@@ -419,3 +419,137 @@ a, button, .option, .menu-btn, .cart-btn, .menu-link, .floating-cart, .close-btn
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); /* Cartes plus petites sur mobile si besoin */
   }
 }
+/* --- 8. MODALE DE COMMANDE (POP-UP) --- */
+.modal {
+  display: none; /* Caché par défaut, le JS l'affichera */
+  position: fixed;
+  z-index: 5000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5); /* Arrière-plan assombri */
+  backdrop-filter: blur(4px); /* Effet de flou esthétique */
+  align-items: center;
+  justify-content: center;
+}
+
+/* Classe ajoutée par le JS pour afficher la modale au centre */
+.modal.show {
+  display: flex;
+}
+
+.modal-content {
+  background-color: white;
+  padding: 30px;
+  border-radius: 15px;
+  width: 90%;
+  max-width: 450px;
+  position: relative;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+  animation: modalSlideIn 0.3s ease-out;
+}
+
+@keyframes modalSlideIn {
+  from { transform: translateY(-30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.close-modal {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  color: #aaa;
+  font-size: 28px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.close-modal:hover {
+  color: var(--primary);
+}
+
+.modal-content h2 {
+  font-family: "Rouge Script", cursive;
+  font-size: 2.2rem;
+  color: var(--primary);
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.checkout-form .form-group {
+  margin-bottom: 15px;
+}
+
+.checkout-form label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 500;
+  color: var(--dark);
+  font-size: 0.9rem;
+}
+
+.checkout-form input, 
+.checkout-form select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.3s;
+}
+
+.checkout-form input:focus, 
+.checkout-form select:focus {
+  border-color: var(--primary);
+}
+
+.checkout-summary {
+  background: var(--secondary); /* Utilise ton rose pâle */
+  padding: 15px;
+  border-radius: 8px;
+  margin: 20px 0;
+}
+
+.checkout-summary p {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  color: #555;
+  font-size: 0.9rem;
+}
+
+.checkout-summary h3 {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #ddd;
+  color: var(--primary);
+  font-size: 1.2rem;
+}
+
+.confirm-order-btn {
+  width: 100%;
+  background: #25D366; /* Vert officiel WhatsApp */
+  color: white;
+  border: none;
+  padding: 14px;
+  border-radius: 25px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.3s;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.confirm-order-btn:hover {
+  background: #1ebd5a;
+  transform: scale(1.02);
+}

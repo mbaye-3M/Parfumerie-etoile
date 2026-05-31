@@ -167,25 +167,121 @@ function updateCart() {
   totalEl.innerText = total.toLocaleString();
 }
 
-// Commande WhatsApp & Annulation
+// Commande WhatsApp & Annulation (Modifiée pour la modale)
 function setupCheckout() {
   const checkoutBtn = $("checkoutBtn");
   const clearBtn = $("clearCartBtn");
+  
+  // Éléments de la modale
+  const modal = $("checkoutModal");
+  const closeModalBtn = $("closeModalBtn");
+  const confirmOrderBtn = $("confirmOrderBtn");
+  const deliveryLocationSelect = $("deliveryLocation");
+  
+  const modalSubtotal = $("modal-subtotal");
+  const modalDeliveryFee = $("modal-delivery-fee");
+  const modalTotal = $("modal-total");
 
+  // Fonction pour calculer le sous-total du panier
+  const getSubtotal = () => cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+  // Mettre à jour les montants dans la modale en direct
+  const updateModalTotals = () => {
+    const subtotal = getSubtotal();
+    const deliveryFee = parseInt(deliveryLocationSelect.value) || 0;
+    const total = subtotal + deliveryFee;
+
+    modalSubtotal.innerText = subtotal.toLocaleString();
+    modalDeliveryFee.innerText = deliveryFee.toLocaleString();
+    modalTotal.innerText = total.toLocaleString();
+  };
+
+  // 1. Clic sur "Commander" dans le panier
   if (checkoutBtn) {
     checkoutBtn.onclick = () => {
       if (cart.length === 0) return alert("Votre panier est vide !");
       
-      let msg = " *Bonjour Parfumerie Étoile je souhaite commander* \n\n";
-      cart.forEach(i => {
-        msg += ` *${i.name}*\n ${i.variant} x${i.qty} = ${i.price * i.qty} FCFA\n\n`;
-      });
-      msg += ` *TOTAL : ${$("total-price").innerText} FCFA*`;
+      // Mettre à jour les prix avant d'afficher
+      updateModalTotals();
       
-      window.open(`https://wa.me/221771861785?text=${encodeURIComponent(msg)}`);
+      // Afficher la modale
+      modal.classList.add("show");
+      
+      // Fermer le menu déroulant du panier
+      const cartDropdown = $("cartDropdown");
+      if (cartDropdown) cartDropdown.style.display = "none";
     };
   }
 
+  // 2. Fermer la modale (Clic sur la croix)
+  if (closeModalBtn) {
+    closeModalBtn.onclick = () => {
+      modal.classList.remove("show");
+    };
+  }
+
+  // Optionnel : Fermer la modale si on clique en dehors de la fenêtre blanche
+  window.onclick = (event) => {
+    if (event.target === modal) {
+      modal.classList.remove("show");
+    }
+  };
+
+  // 3. Mettre à jour le total automatiquement quand on change de lieu de livraison
+  if (deliveryLocationSelect) {
+    deliveryLocationSelect.onchange = updateModalTotals;
+  }
+
+  // 4. Confirmer la commande et envoyer sur WhatsApp
+  if (confirmOrderBtn) {
+    confirmOrderBtn.onclick = () => {
+      // Récupérer les infos du formulaire
+      const name = $("customerName").value.trim();
+      const phone = $("customerPhone").value.trim();
+      const deliveryOption = deliveryLocationSelect.options[deliveryLocationSelect.selectedIndex].text;
+      const deliveryFee = parseInt(deliveryLocationSelect.value) || 0;
+      const paymentMethod = $("paymentMethod").value;
+
+      // Vérification des champs obligatoires
+      if (!name || !phone) {
+        return alert("Veuillez remplir votre nom et numéro de téléphone.");
+      }
+
+      const subtotal = getSubtotal();
+      const finalTotal = subtotal + deliveryFee;
+
+      // Construction du message WhatsApp bien formaté
+      let msg = `*🛍️ NOUVELLE COMMANDE - PARFUMERIE ÉTOILE 🛍️*\n\n`;
+      msg += `*👤 Client:* ${name}\n`;
+      msg += `*📞 Téléphone:* ${phone}\n`;
+      msg += `*📍 Livraison:* ${deliveryOption}\n`;
+      msg += `*💳 Paiement:* ${paymentMethod}\n\n`;
+      
+      msg += `*🛒 DÉTAILS DU PANIER :*\n`;
+      cart.forEach(i => {
+        msg += `- ${i.name} (${i.variant}) x${i.qty} = ${(i.price * i.qty).toLocaleString()} FCFA\n`;
+      });
+      
+      msg += `\n*Sous-total:* ${subtotal.toLocaleString()} FCFA\n`;
+      if (deliveryFee > 0) {
+        msg += `*Frais de livraison:* ${deliveryFee.toLocaleString()} FCFA\n`;
+      } else {
+        msg += `*Frais de livraison:* Gratuit\n`;
+      }
+      msg += `*💰 TOTAL À PAYER:* ${finalTotal.toLocaleString()} FCFA`;
+      
+      // Ouvrir WhatsApp
+      window.open(`https://wa.me/221771861785?text=${encodeURIComponent(msg)}`);
+      
+      // Optionnel : tu peux décommenter ces lignes si tu veux que le panier se vide 
+      // et que la modale se ferme automatiquement après avoir cliqué sur confirmer.
+      // cart = [];
+      // updateCart();
+      // modal.classList.remove("show");
+    };
+  }
+
+  // 5. Bouton vider le panier
   if (clearBtn) {
     clearBtn.onclick = () => {
         cart = [];
