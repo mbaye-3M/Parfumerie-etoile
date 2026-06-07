@@ -395,7 +395,7 @@ a, button, .option, .menu-btn, .cart-btn, .menu-link, .floating-cart, .close-btn
 .footer-info ul { list-style: none; }
 .footer-info li { margin-bottom: 12px; color: #aaa; font-size: 0.9rem; }
 
-.footer-socials { margin-top: 25px; display: flex; justify-content: flex-end; gap: 20px; }
+.footer-socials { position: relative; left: 0; gap: 30px;} 
 .footer-socials a { color: white; font-size: 1.8rem; transition: 0.3s; }
 .footer-socials a:hover { color: var(--primary); transform: translateY(-5px); }
 
@@ -501,7 +501,9 @@ a, button, .option, .menu-btn, .cart-btn, .menu-link, .floating-cart, .close-btn
   outline: none;
   transition: border-color 0.3s;
 }
-
+.checkout-form option{
+  max-width: 100%;
+}
 .checkout-form input:focus, 
 .checkout-form select:focus {
   border-color: var(--primary);
@@ -531,7 +533,29 @@ a, button, .option, .menu-btn, .cart-btn, .menu-link, .floating-cart, .close-btn
   color: var(--primary);
   font-size: 1.2rem;
 }
+.paylink{
+  width: 100%;
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding: 14px;
+  border-radius: 25px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.3s;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.paylink:hover{
 
+}
+.paylink ::after{
+  color: var(--primary);
+}
 .confirm-order-btn {
   width: 100%;
   background: #25D366; /* Vert officiel WhatsApp */

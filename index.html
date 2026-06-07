@@ -165,7 +165,6 @@
         <div class="form-group">
           <label for="deliveryLocation">Lieu de livraison</label>
           <select id="deliveryLocation">
-            <option value="0">Retrait en boutique (Gratuit)</option>
             <option value="1500">Dakar - Centre / Plateau (1500 FCFA)</option>
             <option value="2000">Banlieue (Guédiawaye, Pikine...) (2000 FCFA)</option>
             <option value="3000">Rufisque / Keur Massar (3000 FCFA)</option>
@@ -176,8 +175,6 @@
           <label for="paymentMethod">Mode de paiement</label>
           <select id="paymentMethod">
             <option value="Wave">Wave</option>
-            <option value="Orange Money">Orange Money</option>
-            <option value="Espèces">Espèces à la livraison</option>
           </select>
         </div>
       </div>
@@ -187,7 +184,7 @@
         <p>Livraison: <span id="modal-delivery-fee">0</span> FCFA</p>
         <h3>Total à payer: <span id="modal-total">0</span> FCFA</h3>
       </div>
-
+      <button class="paylink" href="https://pay.wave.com/m/M_sn_rkpmVdAN4n4b/c/sn/" target="_blank">Veuillez valider votre payement</button>
       <button class="confirm-order-btn" id="confirmOrderBtn">
         <i class="fab fa-whatsapp"></i> Confirmer sur WhatsApp
       </button>
