@@ -421,7 +421,7 @@ a, button, .option, .menu-btn, .cart-btn, .menu-link, .floating-cart, .close-btn
 }
 /* --- 8. MODALE DE COMMANDE (POP-UP) --- */
 .modal {
-  display: none; /* Caché par défaut, le JS l'affichera */
+  display: none;
   position: fixed;
   z-index: 5000;
   left: 0;
@@ -550,10 +550,7 @@ a, button, .option, .menu-btn, .cart-btn, .menu-link, .floating-cart, .close-btn
   gap: 10px;
   margin-bottom: 4px;
 }
-.paylink:hover{
-
-}
-.paylink ::after{
+.paylink::after{
   color: var(--primary);
 }
 .confirm-order-btn {
