@@ -535,6 +535,9 @@ a, button, .option, .menu-btn, .cart-btn, .menu-link, .floating-cart, .close-btn
 }
 .paylink{
   width: 100%;
+  font-style: normal;
+  text-decoration-style: none;
+  text-decoration: none;
   background: var(--primary);
   color: white;
   border: none;
