@@ -99,6 +99,7 @@ body {
       right: -30px;
       transition: transform 0.3s ease;
       opacity: 0;
+      opacity: 0;
       
     }
     .cta a:hover {
