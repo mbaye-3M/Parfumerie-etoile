@@ -4,17 +4,28 @@
   font-style: normal;
 }
 body {
-      margin: 0;
+    /* Tu gardes tes couleurs de dégradé existantes */
+    background: linear-gradient(to bottom, #1a0000, #d40055); 
+    
       font-family: 'Raleway', sans-serif;
-      background: linear-gradient(to bottom, black, #d81b60);
-      color: white;
-      overflow-x: hidden;
-    }
+    /* Les 3 lignes magiques pour fixer le fond */
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-attachment: fixed; 
+    
+    /* Utilise min-height au lieu de height */
+    min-height: 100vh;
+    /* Pour les navigateurs mobiles modernes, 100dvh est encore mieux */
+    min-height: 100dvh; 
+    
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+}
 
     /* HERO */
     header {
       text-align: center;
-      padding: 120px 20px;
       animation: fadeInDown 1.5s ease;
     }
     header h1 {
@@ -36,11 +47,15 @@ body {
     }
     section h2 {
       font-size: 2.5rem;
-      margin-bottom: 40px;
       color: #ffd1dc;
       font-family: Verdana, Geneva, Tahoma, sans-serif;
       animation: fadeInUp 1.5s ease;
     }
+    .section-nouveautes {
+    position: relative; /* Indispensable pour que l'image 'absolute' reste à l'intérieur */
+    padding: 80px 20px;
+    text-align: center;
+}
     .products {
       display: flex;
       justify-content: center;
@@ -83,6 +98,7 @@ body {
       position: absolute;
       right: -30px;
       transition: transform 0.3s ease;
+      opacity: 0;
       
     }
     .cta a:hover {
@@ -91,11 +107,48 @@ body {
     }
     .cta a:hover::after {
       transform: translateX(8px);
+      opacity: 1;
     }
     .cta a:active {
       transform: scale(0.95);
     }
+/* --- 1. STYLE DE BASE DE L'IMAGE --- */
+.hero-image {
+    position: absolute; /* Remplace le 'fixed' */
+    right: 8%; /* Un peu plus vers le centre (avant c'était 20px) */
+    top: 25%; /* Position verticale par rapport à la section (ajustable selon tes goûts) */
+    width: 220px; /* 20px plus grand (avant c'était 200px) */
+    max-width: 35vw; 
+    border-radius: 20px; 
+    height: 50vh;
+    box-shadow: -5px 10px 20px rgba(0, 0, 0, 0.4); 
+    z-index: 100; 
+    
+    /* État initial : Cachée vers la droite */
+    opacity: 0;
+    transform: translateX(100px); 
+    transition: opacity 1.2s ease-out, transform 1.2s ease-out;
+    pointer-events: none; 
+}
 
+/* L'état final quand le JavaScript ajoute la classe */
+.hero-image.visible {
+    opacity: 1;
+    transform: translateX(0); 
+    pointer-events: auto; 
+}
+
+/* L'animation spécifique pour le mobile */
+@keyframes mobileFadeIn {
+    0% { 
+        opacity: 0; 
+        transform: translateX(-30px); /* Démarre à gauche */
+    }
+    100% { 
+        opacity: 1; 
+        transform: translateX(0); /* Finit à sa place (mouvement vers la droite) */
+    }
+}
     /* Animations */
     @keyframes fadeInDown {
       from { opacity: 0; transform: translateY(-50px); }

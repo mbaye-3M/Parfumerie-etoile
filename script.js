@@ -233,16 +233,14 @@ function setupCheckout() {
   }
 
   // 4. Confirmer la commande et envoyer sur WhatsApp
+// 4. Confirmer la commande et payer par Wave
   if (confirmOrderBtn) {
-    confirmOrderBtn.onclick = () => {
-      // Récupérer les infos du formulaire
+    confirmOrderBtn.onclick = async () => {
       const name = $("customerName").value.trim();
       const phone = $("customerPhone").value.trim();
-      const deliveryOption = deliveryLocationSelect.options[deliveryLocationSelect.selectedIndex].text;
       const deliveryFee = parseInt(deliveryLocationSelect.value) || 0;
       const paymentMethod = $("paymentMethod").value;
 
-      // Vérification des champs obligatoires
       if (!name || !phone) {
         return alert("Veuillez remplir votre nom et numéro de téléphone.");
       }
@@ -250,34 +248,43 @@ function setupCheckout() {
       const subtotal = getSubtotal();
       const finalTotal = subtotal + deliveryFee;
 
-      // Construction du message WhatsApp bien formaté
-      let msg = `*🛍️ NOUVELLE COMMANDE - PARFUMERIE ÉTOILE 🛍️*\n\n`;
-      msg += `*👤 Client:* ${name}\n`;
-      msg += `*📞 Téléphone:* ${phone}\n`;
-      msg += `*📍 Livraison:* ${deliveryOption}\n`;
-      msg += `*💳 Paiement:* ${paymentMethod}\n\n`;
-      
-      msg += `*🛒 DÉTAILS DU PANIER :*\n`;
-      cart.forEach(i => {
-        msg += `- ${i.name} (${i.variant}) x${i.qty} = ${(i.price * i.qty).toLocaleString()} FCFA\n`;
-      });
-      
-      msg += `\n*Sous-total:* ${subtotal.toLocaleString()} FCFA\n`;
-      if (deliveryFee > 0) {
-        msg += `*Frais de livraison:* ${deliveryFee.toLocaleString()} FCFA\n`;
+      // Si le client choisit Wave, on appelle le serveur Node.js
+      if (paymentMethod === "Wave") {
+          // On change le texte du bouton pour faire patienter
+          confirmOrderBtn.innerText = "Création du paiement...";
+          confirmOrderBtn.style.background = "#ccc";
+          confirmOrderBtn.disabled = true;
+
+          try {
+              // On appelle ton serveur sur le port 3000
+              const response = await fetch('http://localhost:3000/api/create-wave-session', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ amount: finalTotal })
+              });
+
+              const data = await response.json();
+
+              if (data.checkoutUrl) {
+                  // Redirection directe vers l'application Wave !
+                  window.location.href = data.checkoutUrl;
+              } else {
+                  alert("Erreur lors de l'initialisation de Wave.");
+              }
+          } catch (error) {
+              console.error(error);
+              alert("Impossible de contacter le serveur de paiement.");
+          } finally {
+              // On remet le bouton à son état normal
+              confirmOrderBtn.innerHTML = '<i class="fab fa-whatsapp"></i> Confirmer la commande';
+              confirmOrderBtn.style.background = "#25D366";
+              confirmOrderBtn.disabled = false;
+          }
       } else {
-        msg += `*Frais de livraison:* Gratuit\n`;
+          // Gérer ici le cas "Espèces à la livraison" (envoi WhatsApp classique)
+          // (Tu peux y remettre le code de génération de message WhatsApp de tout à l'heure)
+          alert("Paiement à la livraison sélectionné. On passe sur WhatsApp !");
       }
-      msg += `*💰 TOTAL À PAYER:* ${finalTotal.toLocaleString()} FCFA`;
-      
-      // Ouvrir WhatsApp
-      window.open(`https://wa.me/221771861785?text=${encodeURIComponent(msg)}`);
-      
-      // Optionnel : tu peux décommenter ces lignes si tu veux que le panier se vide 
-      // et que la modale se ferme automatiquement après avoir cliqué sur confirmer.
-      // cart = [];
-      // updateCart();
-      // modal.classList.remove("show");
     };
   }
 
@@ -416,6 +423,54 @@ function hideLoader() {
     }, 400);
   }
 }
+// Fonction pour requérir l'envoi de l'e-mail au serveur
+async function sendOrderConfirmationEmail(orderData, isWavePaid) {
+    try {
+        const response = await fetch('http://localhost:3000/api/send-order-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...orderData, isWavePaid })
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+            alert("Votre transaction est validée. Un récapitulatif a été transmis directement à la boutique !");
+        }
+    } catch (error) {
+        console.error("Erreur de liaison backend pour le mail :", error);
+        alert("Paiement reçu, mais une erreur technique a empêché l'envoi du mail automatique au gérant.");
+    }
+}
+
+// ----------------------------------------------------
+// TRAITEMENT DU RETOUR DEPUIS L'INTERFACES WAVE
+// ----------------------------------------------------
+window.addEventListener('DOMContentLoaded', () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    
+    if (urlParams.get('payment') === 'success') {
+        const savedOrderStr = localStorage.getItem("pendingOrder");
+        
+        if (savedOrderStr) {
+            const order = JSON.parse(savedOrderStr);
+            
+            // Déclenchement de la requête vers l'API d'envoi de mail
+            sendOrderConfirmationEmail(order, true);
+
+            // Restructuration et vidage du panier local
+            cart = [];
+            localStorage.removeItem("pendingOrder");
+            if (typeof updateCart === "function") updateCart();
+            
+            // Nettoyage des paramètres de l'URL pour la stabilité de navigation
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+    } else if (urlParams.get('payment') === 'error') {
+        alert("La procédure d'authentification ou le paiement Wave a échoué.");
+        localStorage.removeItem("pendingOrder");
+        window.history.replaceState({}, document.title, window.location.pathname);
+    }
+});
 
 // -----------------------------
 // Initialisation après chargement du DOM
