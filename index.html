@@ -2,36 +2,83 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Parfumerie Étoile</title>
   <style>
-  @import url('https://fonts.googleapis.com/css2?family=Rouge+Script&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Petit+Formal+Script&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Rouge+Script&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;600&display=swap');
   </style>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
   <link rel="stylesheet" href="accueil_style.css">
 </head>
 <body>
-  <!-- Hero section -->
-  <header>
-    <h1>Bienvenue sur Parfumerie Étoile</h1>
-    <p>Découvrez nos produits phares et nos meilleures offres</p>
+
+  <!-- Section Hero (En-tête) -->
+  <header class="hero-section">
+    <div class="hero-content">
+      <h1>Bienvenue sur Parfumerie Étoile</h1>
+      <p>L'essence de l'élégance. Découvrez nos fragrances exclusives et nos meilleures offres.</p>
+      <a href="#nouveautes" class="btn-primary">Découvrir</a>
+    </div>
   </header>
-  <!-- Produits mis en avant -->
-<section class="section-nouveautes">
-  
-  <img src="images/WhatsApp Image 2026-01-11 at 16.05.01.jpeg" alt="Parfum" class="hero-image">
-  
-  <h2>Nouveautés</h2>
-  <div class="products">
-    <div class="product">Parfum 1</div>
-    <div class="product">Parfum 2</div>
-    <div class="product">Parfum 3</div>
-  </div>
-</section>
-  <!-- Bouton voir la boutique -->
-  <section class="cta">
-    <a href="boutique.html" target="_blank">Voir la boutique</a>
+
+  <!-- Section Nouveautés -->
+  <section id="nouveautes" class="section-nouveautes">
+    <h2>Nos Nouveautés</h2>
+    <p class="section-subtitle">Les dernièrs produits ajoutées à notre collection.</p>
+    
+    <div class="products-container">
+      <!-- Image de présentation (ex: image_35df83.jpg) -->
+      <div class="presentation-image">
+        <img src="images/WhatsApp Image 2026-01-11 at 16.05.01.jpeg" alt="Collection Parfumerie Étoile" class="hero-image">
+      </div>
+
+      <!-- Liste des produits -->
+      <div class="products-grid">
+        <!-- Produit 1 -->
+        <article class="product-card">
+          <div class="product-image-placeholder">
+            <i class="fa-solid fa-spray-can-sparkles"></i>
+          </div>
+          <div class="product-info">
+            <h3>Pack Baume a levres</h3>
+            <span class="price">4 500 FCFA</span>
+          </div>
+        </article>
+
+        <!-- Produit 2 -->
+        <article class="product-card">
+          <div class="product-image-placeholder">
+            <i class="fa-solid fa-spray-can-sparkles"></i>
+          </div>
+          <div class="product-info">
+            <h3>Rosée Matinale</h3>
+            <span class="price">35 000 FCFA</span>
+          </div>
+        </article>
+
+        <!-- Produit 3 -->
+        <article class="product-card">
+          <div class="product-image-placeholder">
+            <i class="fa-solid fa-spray-can-sparkles"></i>
+          </div>
+          <div class="product-info">
+            <h3>Oud Majestueux</h3>
+            <span class="price">60 000 FCFA</span>
+          </div>
+        </article>
+      </div>
+    </div>
   </section>
+
+  <!-- Section Call to Action -->
+  <section class="cta-section">
+    <div class="cta-content">
+      <h2>Prêt à trouver votre signature?</h2>
+      <a href="boutique.html" class="btn-secondary">Visiter la boutique</a>
+    </div>
+  </section>
+
   <script src="accueil.js"></script>
 </body>
 </html>

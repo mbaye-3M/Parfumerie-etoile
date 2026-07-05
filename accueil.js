@@ -1,24 +1,32 @@
 document.addEventListener("DOMContentLoaded", () => {
     const heroImage = document.querySelector('.hero-image');
-    const products = document.querySelectorAll('.product');
+    const productCards = document.querySelectorAll('.product-card');
 
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-            // Si un produit entre dans l'écran
+    // Observer pour l'image de présentation
+    const imageObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
             if (entry.isIntersecting) {
-                // 1. On affiche le produit
                 entry.target.classList.add('visible');
-                
-                // 2. On affiche l'image fixe en même temps !
-                if (heroImage) {
-                    heroImage.classList.add('visible');
-                }
+                imageObserver.unobserve(entry.target); // On arrête d'observer une fois visible
             }
         });
-    }, {
-        threshold: 0.1 // Se déclenche très vite, dès que 10% d'un produit est visible
-    });
+    }, { threshold: 0.2 });
 
-    // On observe uniquement les produits
-    products.forEach((el) => observer.observe(el));
+    if (heroImage) imageObserver.observe(heroImage);
+
+    // Observer pour les cartes produits avec un effet de cascade
+    const cardsObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry, index) => {
+            if (entry.isIntersecting) {
+                // Ajoute un léger délai basé sur l'index de la carte pour un effet en cascade
+                setTimeout(() => {
+                    entry.target.classList.add('visible');
+                }, index * 150); 
+                
+                cardsObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.1 });
+
+    productCards.forEach((card) => cardsObserver.observe(card));
 });
