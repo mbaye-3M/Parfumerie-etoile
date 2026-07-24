@@ -1,24 +1,7 @@
-// -----------------------------
-// Imports Firebase (CDN modules)
-// -----------------------------
-import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
-import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
+import { db, COL_PRODUITS_1, COL_PRODUITS_2, COL_COMMANDES } from "./firebase-config.js";
+import { collection, onSnapshot, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
+// Dans la fonction chargerProduits() :
 
-// -----------------------------
-// Config Firebase
-// -----------------------------
-const firebaseConfig = {
-  apiKey: "AIzaSyAspNNzrX3_uTwmeAzqI4qIvoKyVnE0HaY",
-  authDomain: "parfumerie-etoile.firebaseapp.com",
-  projectId: "parfumerie-etoile",
-  storageBucket: "parfumerie-etoile.firebasestorage.app",
-  messagingSenderId: "330442795537",
-  appId: "1:330442795537:web:38b8093a8a58edc9ed1fb0",
-  measurementId: "G-5D4F158V6F"
-};
-
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
 
 // -----------------------------
 // État global et Helpers
@@ -45,90 +28,158 @@ function setupScrollEffects() {
 
 // -----------------------------
 // Charger produits depuis Firestore (Temps réel)
-// -----------------------------
+// Variable globale pour stocker tous les produits des deux collections
+let tousLesProduits = {};
+
 function chargerProduits() {
-  console.log("Écoute de Firestore activée...");
+  console.log("Écoute de Firestore activée pour les deux collections...");
   
   return new Promise((resolve, reject) => {
-    const colRef = collection(db, "produits_1"); 
+    // Les deux collections que l'on veut lire
+    const collections = [COL_PRODUITS_1, COL_PRODUITS_2];
+    let collectionsChargees = 0;
 
-    onSnapshot(colRef, (querySnapshot) => {
-      console.log("Mise à jour reçue ! Docs:", querySnapshot.size);
+    collections.forEach(colName => {
+      const colRef = collection(db, colName);
 
-      // Vider les sections avant de les remplir
-      ["brumes-list","huiles-list","parfums-list","accessoires-list","soins-list","beaute-list"].forEach(id => {
-        const el = $(id);
-        if (el) el.innerHTML = "";
-      });
+      onSnapshot(colRef, (querySnapshot) => {
+        console.log(`Mise à jour reçue pour ${colName} ! Docs:`, querySnapshot.size);
 
-      querySnapshot.forEach((doc) => {
-        const prod = doc.data();
-        const nom = prod.nom || "Produit";
-        const prix = prod.prix || "0";
-        const categorie = (prod.categorie || "").trim().toLowerCase();
+        // 1. Ajouter ou mettre à jour les produits dans notre liste globale
+        querySnapshot.forEach((doc) => {
+          tousLesProduits[doc.id] = doc.data();
+        });
 
-        // Gestion des options (variants)
-        let optionsHTML = "";
-        if (prod.options) {
-          const opts = String(prod.options).split(",");
-          optionsHTML = `<div class="options">` +
-            opts.map((o, i) => `<div class="option ${i===0?'selected':''}">${o.trim()}</div>`).join("") +
-            `</div>`;
-        }
+        // 2. Vider les sections HTML avant de tout redessiner
+        ["brumes-list","huiles-list","parfums-list","accessoires-list","soins-list","beaute-list"].forEach(id => {
+          const el = $(id);
+          if (el) el.innerHTML = "";
+        });
 
-        // Images : Récupération des 4 images
-        const img1 = prod.image1 || "assets/placeholder.jpg";
-        const img2 = prod.image2 || img1;
-        const img3 = prod.image3 || img1; 
-        const img4 = prod.image4 || img1; 
-        const img5 = prod.image5 ||img1;
-        const img6 = prod.image6 ||img1;
-        
+        // 3. Redessiner TOUS les produits fusionnés
+        Object.values(tousLesProduits).forEach((prod) => {
+          const nom = prod.nom || "Produit";
+          const prix = prod.prix || "0";
+          const categorie = (prod.categorie || "").trim().toLowerCase();
 
-        // Structure HTML modifiée pour supporter le changement d'image sur clic
-        const html = `
-          <div class="product" 
-               data-img1="${img1}" 
-               data-img2="${img2}" 
-               data-img3="${img3}" 
-               data-img4="${img4}"
-               data-img5="${img5}"
-               data-img6="${img6}">
-            <div class="product-image-container">
-              <img src="${img1}" class="img-display" alt="${nom}" loading="lazy">
-            </div>
-            <div class="product-info">
-              <h3>${nom}</h3>
-              ${optionsHTML}
-              <div class="quantity">
-                <button class="minus">-</button>
-                <span class="qty">1</span>
-                <button class="plus">+</button>
+          // Gestion des options (variants)
+          let optionsHTML = "";
+          if (prod.options) {
+            const opts = String(prod.options).split(",");
+            optionsHTML = `<div class="options">` +
+              opts.map((o, i) => `<div class="option ${i===0?'selected':''}">${o.trim()}</div>`).join("") +
+              `</div>`;
+          }
+
+          // Images : Récupération des images
+          const img1 = prod.image1 || "assets/placeholder.jpg";
+          const img2 = prod.image2 || img1;
+          const img3 = prod.image3 || img1; 
+          const img4 = prod.image4 || img1; 
+          const img5 = prod.image5 || img1;
+          const img6 = prod.image6 || img1;
+          
+          const html = `
+            <div class="product" 
+                 data-img1="${img1}" 
+                 data-img2="${img2}" 
+                 data-img3="${img3}" 
+                 data-img4="${img4}"
+                 data-img5="${img5}"
+                 data-img6="${img6}">
+              <div class="product-image-container">
+                <img src="${img1}" class="img-display" alt="${nom}" loading="lazy">
               </div>
-              <p class="price">${prix} FCFA</p>
-              <button class="add-cart">Ajouter au panier</button>
-            </div>
-          </div>`;
+              <div class="product-info">
+                <h3>${nom}</h3>
+                ${optionsHTML}
+                <div class="quantity">
+                  <button class="minus">-</button>
+                  <span class="qty">1</span>
+                  <button class="plus">+</button>
+                </div>
+                <p class="price">${prix} FCFA</p>
+                <button class="add-cart">Ajouter au panier</button>
+              </div>
+            </div>`;
 
-        // Tri par catégorie
-        const targetList = $(`${categorie}-list`);
-        if (targetList) targetList.innerHTML += html;
-      });
+          // Tri par catégorie
+          const targetList = $(`${categorie}-list`);
+          if (targetList) targetList.innerHTML += html;
+        });
+      
 
-      // Messages si catégories vides
-      ["brumes-list","huiles-list","parfums-list","accessoires-list","soins-list","beaute-list"].forEach(id => {
-        const el = $(id);
-        if (el && el.innerHTML.trim() === "") {
-          el.innerHTML = "<p style='padding: 0 20px; color: #757575;'>Bientôt disponible.</p>";
+        // 4. Messages si catégories vides
+        ["brumes-list","huiles-list","parfums-list","accessoires-list","soins-list","beaute-list"].forEach(id => {
+          const el = $(id);
+          if (el && el.innerHTML.trim() === "") {
+            el.innerHTML = "<p style='padding: 0 20px; color: #757575;'>Bientôt disponible.</p>";
+          }
+        });
+
+        // 5. Réactiver les clics sur les boutons (+, -, panier)
+        activerInteractions();
+
+        // 6. Résoudre la promesse quand les deux collections ont répondu au moins une fois
+        collectionsChargees++;
+        if (collectionsChargees === collections.length) {
+          resolve(); 
         }
+        // Dans la fonction chargerProduits(), après la génération du HTML
+
+// ... (à l'intérieur du onSnapshot, dans le rendu des produits)
+
+// Calcul du stock restant
+let stockRestant = 0;
+let estEpuise = false;
+
+if (prod.options && prod.options.length > 0) {
+  // Calculer le stock total de toutes les options
+  const stockTotal = prod.options.reduce((total, opt) => {
+    const restant = (opt.stock || 0) - (opt.vendus || 0);
+    return total + Math.max(0, restant);
+  }, 0);
+  stockRestant = stockTotal;
+  estEpuise = stockTotal <= 0;
+} else {
+  // Produit simple
+  stockRestant = (prod.stock || 0) - (prod.vendus || 0);
+  estEpuise = stockRestant <= 0;
+}
+
+// Génération du HTML avec vérification du stock
+const html = `
+  <div class="product" 
+       data-img1="${img1}" 
+       data-img2="${img2}" 
+       data-img3="${img3}" 
+       data-img4="${img4}"
+       data-img5="${img5}"
+       data-img6="${img6}"
+       data-stock="${stockRestant}">
+    <div class="product-image-container">
+      <img src="${img1}" class="img-display" alt="${nom}" loading="lazy">
+      ${estEpuise ? '<div class="stock-badge">Épuisé</div>' : ''}
+    </div>
+    <div class="product-info">
+      <h3>${nom}</h3>
+      ${optionsHTML}
+      <div class="quantity">
+        <button class="minus">-</button>
+        <span class="qty">1</span>
+        <button class="plus">+</button>
+      </div>
+      <p class="price">${prix} FCFA</p>
+      <button class="add-cart" ${estEpuise ? 'disabled style="background:#ccc;cursor:not-allowed;"' : ''}>
+        ${estEpuise ? 'Épuisé' : 'Ajouter au panier'}
+      </button>
+    </div>
+  </div>`;
+
+      }, (error) => {
+        console.error(`Erreur Firestore pour ${colName} :`, error);
+        reject(error);
       });
-
-      activerInteractions();
-      resolve(); 
-
-    }, (error) => {
-      console.error("Erreur Firestore :", error);
-      reject(error);
     });
   });
 }
@@ -168,6 +219,9 @@ function updateCart() {
 }
 
 // Commande WhatsApp & Annulation (Modifiée pour la modale)
+// -----------------------------
+// Configuration du processus de commande
+// -----------------------------
 function setupCheckout() {
   const checkoutBtn = $("checkoutBtn");
   const clearBtn = $("clearCartBtn");
@@ -176,6 +230,7 @@ function setupCheckout() {
   const modal = $("checkoutModal");
   const closeModalBtn = $("closeModalBtn");
   const confirmOrderBtn = $("confirmOrderBtn");
+  const payLink = document.querySelector(".paylink"); // Le lien Wave
   const deliveryLocationSelect = $("deliveryLocation");
   
   const modalSubtotal = $("modal-subtotal");
@@ -194,6 +249,12 @@ function setupCheckout() {
     modalSubtotal.innerText = subtotal.toLocaleString();
     modalDeliveryFee.innerText = deliveryFee.toLocaleString();
     modalTotal.innerText = total.toLocaleString();
+    
+    // Mettre à jour le lien Wave avec le montant total
+    // (si votre lien Wave accepte des paramètres, sinon laissez tel quel)
+    const waveUrl = "https://pay.wave.com/m/M_sn_rkpmVdAN4n4b/c/sn/";
+    // Optionnel: si Wave permet de pré-remplir le montant, vous pouvez ajouter ?amount=xxx
+    payLink.href = waveUrl;
   };
 
   // 1. Clic sur "Commander" dans le panier
@@ -201,10 +262,7 @@ function setupCheckout() {
     checkoutBtn.onclick = () => {
       if (cart.length === 0) return alert("Votre panier est vide !");
       
-      // Mettre à jour les prix avant d'afficher
       updateModalTotals();
-      
-      // Afficher la modale
       modal.classList.add("show");
       
       // Fermer le menu déroulant du panier
@@ -220,26 +278,36 @@ function setupCheckout() {
     };
   }
 
-  // Optionnel : Fermer la modale si on clique en dehors de la fenêtre blanche
+  // Fermer la modale si on clique en dehors
   window.onclick = (event) => {
     if (event.target === modal) {
       modal.classList.remove("show");
     }
   };
 
-  // 3. Mettre à jour le total automatiquement quand on change de lieu de livraison
+  // 3. Mettre à jour le total quand on change de lieu de livraison
   if (deliveryLocationSelect) {
     deliveryLocationSelect.onchange = updateModalTotals;
   }
 
-  // 4. Confirmer la commande et envoyer sur WhatsApp
-// 4. Confirmer la commande et payer par Wave
+  // 4. Le lien Wave s'ouvre dans un nouvel onglet
+  if (payLink) {
+    payLink.onclick = (e) => {
+      // Ouvrir le lien dans un nouvel onglet
+      window.open(payLink.href, '_blank');
+      // Ne pas empêcher l'événement par défaut pour que le lien s'ouvre aussi normalement
+    };
+  }
+
+  // 5. Confirmer la commande et envoyer sur WhatsApp + Firestore
   if (confirmOrderBtn) {
     confirmOrderBtn.onclick = async () => {
       const name = $("customerName").value.trim();
       const phone = $("customerPhone").value.trim();
       const deliveryFee = parseInt(deliveryLocationSelect.value) || 0;
       const paymentMethod = $("paymentMethod").value;
+      
+      const lieuLivraisonText = deliveryLocationSelect.options[deliveryLocationSelect.selectedIndex].text;
 
       if (!name || !phone) {
         return alert("Veuillez remplir votre nom et numéro de téléphone.");
@@ -248,51 +316,86 @@ function setupCheckout() {
       const subtotal = getSubtotal();
       const finalTotal = subtotal + deliveryFee;
 
-      // Si le client choisit Wave, on appelle le serveur Node.js
-      if (paymentMethod === "Wave") {
-          // On change le texte du bouton pour faire patienter
-          confirmOrderBtn.innerText = "Création du paiement...";
-          confirmOrderBtn.style.background = "#ccc";
-          confirmOrderBtn.disabled = true;
+      // --- PRÉPARATION DES DONNÉES DE LA COMMANDE ---
+      const orderData = {
+        client: { nom: name, telephone: phone },
+        livraison: { lieu: lieuLivraisonText },
+       articles: cart.map(item => ({
+    nom: item.name,
+    variante: item.variant || "Standard",
+    qty: item.qty,
+    prixUnitaire: item.price,
+    sousTotal: item.price * item.qty
+  })),
+        sousTotal: subtotal,
+        fraisLivraison: deliveryFee,
+        total: finalTotal,
+        paiement: paymentMethod,
+        statut: "nouvelle",
+        createdAt: serverTimestamp()
+      };
 
-          try {
-              // On appelle ton serveur sur le port 3000
-              const response = await fetch('http://localhost:3000/api/create-wave-session', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ amount: finalTotal })
-              });
+      // --- ENVOI DE LA COMMANDE DANS FIRESTORE ---
+      confirmOrderBtn.innerText = "Enregistrement de la commande...";
+      confirmOrderBtn.disabled = true;
 
-              const data = await response.json();
+      try {
+        // Sauvegarde dans Firestore
+        await addDoc(collection(db, COL_COMMANDES), orderData);
+        
+        // --- ENVOI DU MESSAGE WHATSAPP ---
+        const message = `🛍️ *NOUVELLE COMMANDE - Parfumerie Étoile* 🛍️
 
-              if (data.checkoutUrl) {
-                  // Redirection directe vers l'application Wave !
-                  window.location.href = data.checkoutUrl;
-              } else {
-                  alert("Erreur lors de l'initialisation de Wave.");
-              }
-          } catch (error) {
-              console.error(error);
-              alert("Impossible de contacter le serveur de paiement.");
-          } finally {
-              // On remet le bouton à son état normal
-              confirmOrderBtn.innerHTML = '<i class="fab fa-whatsapp"></i> Confirmer la commande';
-              confirmOrderBtn.style.background = "#25D366";
-              confirmOrderBtn.disabled = false;
-          }
-      } else {
-          // Gérer ici le cas "Espèces à la livraison" (envoi WhatsApp classique)
-          // (Tu peux y remettre le code de génération de message WhatsApp de tout à l'heure)
-          alert("Paiement à la livraison sélectionné. On passe sur WhatsApp !");
+👤 *Client* : ${name}
+📞 *Téléphone* : ${phone}
+📍 *Livraison* : ${lieuLivraisonText}
+💳 *Paiement* : ${paymentMethod}
+
+📦 *Articles commandés* :
+${cart.map((item, i) => `${i+1}. ${item.name} - ${item.variant} x${item.qty} = ${(item.price * item.qty).toLocaleString()} FCFA`).join('\n')}
+
+💰 *Sous-total* : ${subtotal.toLocaleString()} FCFA
+🚚 *Frais de livraison* : ${deliveryFee.toLocaleString()} FCFA
+💎 *TOTAL* : ${finalTotal.toLocaleString()} FCFA
+
+✅ *Statut* : Nouvelle commande à traiter`;
+
+        // Encoder le message pour WhatsApp
+        const encodedMessage = encodeURIComponent(message);
+        const whatsappNumber = "221771861785"; // Numéro du gérant
+        const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+
+        // Ouvrir WhatsApp dans un nouvel onglet
+        window.open(whatsappUrl, '_blank');
+
+        // --- FINALISATION ---
+        alert(`✅ Commande enregistrée avec succès !\n\nUn message a été envoyé au gérant via WhatsApp pour confirmation.`);
+        
+        // Réinitialiser l'interface
+        cart = [];
+        updateCart();
+        modal.classList.remove("show");
+        $("customerName").value = "";
+        $("customerPhone").value = "";
+
+      } catch(error) {
+        console.error("Erreur lors de la sauvegarde de la commande :", error);
+        alert("❌ Une erreur est survenue lors de l'enregistrement de la commande.");
+      } finally {
+        confirmOrderBtn.innerHTML = '<i class="fab fa-whatsapp"></i> Confirmer sur WhatsApp';
+        confirmOrderBtn.disabled = false;
       }
     };
   }
 
-  // 5. Bouton vider le panier
+  // 6. Bouton vider le panier
   if (clearBtn) {
     clearBtn.onclick = () => {
+      if (cart.length === 0) return;
+      if (confirm("Voulez-vous vraiment vider votre panier ?")) {
         cart = [];
         updateCart();
+      }
     };
   }
 }

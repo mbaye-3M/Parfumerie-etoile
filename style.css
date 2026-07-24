@@ -577,3 +577,31 @@ a, button, .option, .menu-btn, .cart-btn, .menu-link, .floating-cart, .close-btn
   background: #1ebd5a;
   transform: scale(1.02);
 }
+/* --- Badge Épuisé --- */
+.stock-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #e53935;
+  color: white;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  z-index: 10;
+  box-shadow: 0 2px 8px rgba(229, 57, 53, 0.3);
+}
+
+/* Bouton Ajouter au panier désactivé */
+.add-cart:disabled {
+  background: #ccc !important;
+  color: #999 !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+}
+
+.add-cart:disabled:hover {
+  background: #ccc !important;
+  transform: none !important;
+}

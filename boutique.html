@@ -185,9 +185,23 @@
         <p>Livraison: <span id="modal-delivery-fee">0</span> FCFA</p>
         <h3>Total à payer: <span id="modal-total">0</span> FCFA</h3>
       </div>
-      <a class="paylink" href="https://pay.wave.com/m/M_sn_rkpmVdAN4n4b/c/sn/" target="_blank">Valider votre payement</a>
-      <button class="confirm-order-btn" id="confirmOrderBtn">
-        <i class="fab fa-whatsapp"></i> Confirmer sur WhatsApp
+    <!-- Dans la modale, remplacer les boutons par ceci -->
+<div class="checkout-actions" style="display: flex; flex-direction: column; gap: 10px; margin-top: 20px;">
+  <!-- 1. Bouton Paiement Wave (s'ouvre dans un nouvel onglet) -->
+  <a href="https://pay.wave.com/m/M_sn_rkpmVdAN4n4b/c/sn/" 
+     target="_blank" 
+     class="paylink"
+     style="text-decoration: none; display: block; text-align: center; padding: 14px; border-radius: 25px; background: #00A3E0; color: white; font-weight: bold;">
+    <i class="fas fa-mobile-alt"></i> Payer avec Wave
+  </a>
+  
+  <div style="text-align: center; color: #999; font-size: 0.85rem;">— ou —</div>
+  
+  <!-- 2. Bouton Confirmation WhatsApp (enregistre la commande + envoie WhatsApp) -->
+  <button class="confirm-order-btn" id="confirmOrderBtn">
+    <i class="fab fa-whatsapp"></i> Confirmer sur WhatsApp
+  </button>
+</div>
       </button>
     </div>
   </div>

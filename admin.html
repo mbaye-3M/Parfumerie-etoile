@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administration — Parfumerie Étoile</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Rouge+Script&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap');
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="admin.css">
+  <script>
+  // Vérification de la connexion au chargement de la page
+  if (localStorage.getItem("admin_logged_in") !== "true") {
+    // Si pas connecté, on redirige vers login.html
+    window.location.href = "login.html";
+  }
+</script>
+</head>
+<body>
+
+  <header class="admin-header">
+    <h1><i class="fa-solid fa-star"></i> Parfumerie Étoile <span>— Administration</span></h1>
+  </header>
+    <button id="logoutBtn" style="background:  #d40055; border: 1px solid #fce4ec; color: #fce4ec; padding: 8px 15px; border-radius: 20px; cursor: pointer; font-family: 'Montserrat', sans-serif; font-weight: 600;">
+    <i class="fa-solid fa-right-from-bracket"></i> Déconnexion
+  </button>
+</header>
+
+  <nav class="admin-tabs">
+    <button class="tab-btn active" data-tab="produits">Produits</button>
+    <button class="tab-btn" data-tab="commandes">Commandes <span id="badge-commandes" class="badge" style="display:none;">0</span></button>
+    <button class="tab-btn" data-tab="stats">Statistiques</button>
+    <button class="tab-btn" data-tab="parametres"><i class="fa-solid fa-gear"></i> Paramètres</button>
+  </nav>
+
+  <main class="admin-main">
+
+    <!-- ============ ONGLET PRODUITS ============ -->
+    <section id="tab-produits" class="tab-panel active">
+      <div class="grid-2">
+
+        <div class="card">
+          <h2 id="form-title"><i class="fa-solid fa-circle-plus"></i> Ajouter un produit</h2>
+          <form id="product-form">
+            <input type="hidden" id="product-id">
+
+            <div class="form-group">
+              <label for="p-nom">Nom du produit</label>
+              <input type="text" id="p-nom" placeholder="Ex: Oud Majestueux" required>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="p-prix">Prix (FCFA)</label>
+                <input type="number" id="p-prix" min="0" placeholder="Ex: 25000" required>
+              </div>
+              <div class="form-group">
+                <label for="p-categorie">Catégorie</label>
+                <select id="p-categorie" required>
+                  <option value="brumes">Brumes Parfumées</option>
+                  <option value="huiles">Huiles Parfumées</option>
+                  <option value="parfums">Parfums</option>
+                  <option value="accessoires">Accessoires</option>
+                  <option value="beaute">Produits de beauté</option>
+                  <option value="soins">Produits de soins</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="p-image">Nom de l'image</label>
+              <input type="text" id="p-image" placeholder="Ex: oud-majestueux.jpeg">
+              <small>Le fichier doit déjà se trouver dans le dossier <code>images/</code> du site. Ne renseigner que le nom du fichier.</small>
+            </div>
+
+            <div class="form-group toggle-row">
+              <label class="switch">
+                <input type="checkbox" id="p-has-options">
+                <span class="slider"></span>
+              </label>
+              <span>Ce produit a plusieurs variantes (ex: parfums, tailles...)</span>
+            </div>
+
+            <!-- Stock simple (produit sans variante) -->
+            <div class="form-group" id="stock-simple-group">
+              <label for="p-stock">Stock disponible</label>
+              <input type="number" id="p-stock" min="0" placeholder="Ex: 20">
+            </div>
+
+            <!-- Variantes (produit avec options) -->
+            <div class="form-group" id="options-group" style="display:none;">
+              <label>Variantes &amp; stock</label>
+              <div id="options-list"></div>
+              <button type="button" id="add-option-btn" class="btn-outline"><i class="fa-solid fa-plus"></i> Ajouter une variante</button>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-primary-admin" id="submit-btn">Enregistrer le produit</button>
+              <button type="button" id="cancel-edit-btn" class="btn-outline" style="display:none;">Annuler</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2><i class="fa-solid fa-boxes-stacked"></i> Produits enregistrés</h2>
+          <div id="products-list" class="products-admin-list">
+            <p class="empty-msg">Chargement...</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============ ONGLET COMMANDES ============ -->
+    <section id="tab-commandes" class="tab-panel">
+      <div class="card">
+        <div class="card-header-row">
+          <h2><i class="fa-solid fa-receipt"></i> Commandes reçues</h2>
+          <div class="filter-row">
+            <button class="filter-btn active" data-filter="toutes">Toutes</button>
+            <button class="filter-btn" data-filter="nouvelle">Nouvelles</button>
+            <button class="filter-btn" data-filter="traitee">Traitées</button>
+          </div>
+        </div>
+        <div id="orders-list" class="orders-list">
+          <p class="empty-msg">Chargement...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ONGLET STATISTIQUES ============ -->
+    <section id="tab-stats" class="tab-panel">
+      <div class="stats-summary">
+        <div class="stat-card">
+          <span class="stat-label">Revenu total</span>
+          <span class="stat-value" id="stat-total-revenu">0 FCFA</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Unités vendues</span>
+          <span class="stat-value" id="stat-total-unites">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Commandes reçues</span>
+          <span class="stat-value" id="stat-total-commandes">0</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><i class="fa-solid fa-chart-column"></i> Ventes par produit</h2>
+        <table class="stats-table">
+          <thead>
+            <tr>
+              <th>Produit</th>
+              <th>Catégorie</th>
+              <th>Unités vendues</th>
+              <th>Revenu généré</th>
+            </tr>
+          </thead>
+          <tbody id="stats-table-body">
+            <tr><td colspan="4" class="empty-msg">Chargement...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <!-- ============ ONGLET PARAMÈTRES ============ -->
+<section id="tab-parametres" class="tab-panel">
+  <div class="card" style="max-width: 600px; margin: 0 auto;">
+    <h2><i class="fa-solid fa-key"></i> Sécurité du compte</h2>
+    <p style="color: #757575; margin-bottom: 20px;">Modifiez vos identifiants de connexion pour accéder à l'administration.</p>
+    
+    <form id="settings-form">
+      <div class="form-group">
+        <label for="new-username">Nouveau nom d'utilisateur</label>
+        <input type="text" id="new-username" placeholder="Entrez le nouveau nom" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="new-password">Nouveau mot de passe</label>
+        <input type="password" id="new-password" placeholder="Entrez le nouveau mot de passe" required>
+      </div>
+
+      <div class="form-group">
+        <label for="confirm-password">Confirmer le mot de passe</label>
+        <input type="password" id="confirm-password" placeholder="Confirmez le mot de passe" required>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-primary-admin" style="width: 100%;">Mettre à jour les identifiants</button>
+      </div>
+    </form>
+    <div id="settings-message" style="margin-top: 15px; font-weight: 600; display: none;"></div>
+  </div>
+</section>
+  </main>
+<script>
+  // --- Gestion du changement de mot de passe ---
+  const settingsForm = document.getElementById("settings-form");
+  const settingsMessage = document.getElementById("settings-message");
+
+  if (settingsForm) {
+    settingsForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const newUsername = document.getElementById("new-username").value.trim();
+      const newPassword = document.getElementById("new-password").value.trim();
+      const confirmPassword = document.getElementById("confirm-password").value.trim();
+
+      // Vérification des champs
+      if (!newUsername || !newPassword) {
+        showSettingsMessage("Veuillez remplir tous les champs.", "error");
+        return;
+      }
+
+      if (newPassword !== confirmPassword) {
+        showSettingsMessage("Les mots de passe ne correspondent pas.", "error");
+        return;
+      }
+
+      if (newPassword.length < 6) {
+        showSettingsMessage("Le mot de passe doit contenir au moins 6 caractères.", "error");
+        return;
+      }
+
+      // --- Mise à jour dans le localStorage ---
+      // (On stocke les identifiants dans une variable globale pour que login.js puisse les lire)
+      localStorage.setItem("admin_username", newUsername);
+      localStorage.setItem("admin_password", newPassword);
+
+      // Message de succès
+      showSettingsMessage("✅ Identifiants mis à jour avec succès ! La prochaine connexion utilisera ces nouveaux identifiants.", "success");
+
+      // Vider le formulaire
+      settingsForm.reset();
+    });
+  }
+
+  // Fonction pour afficher les messages
+  function showSettingsMessage(text, type) {
+    settingsMessage.style.display = "block";
+    settingsMessage.textContent = text;
+    settingsMessage.style.color = type === "error" ? "#e53935" : "#25D366"; // Rouge ou Vert
+    setTimeout(() => {
+      settingsMessage.style.display = "none";
+    }, 5000);
+  }
+</script>
+<script>
+  // Déconnexion automatique 
+  let timeout;
+  function resetTimer() {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => {
+      alert("Session expirée pour inactivité. Veuillez vous reconnecter.");
+      localStorage.removeItem("admin_logged_in");
+      window.location.href = "login.html";
+    }, 7200000); 
+  }
+
+  // Réinitialiser le timer à chaque clic ou touche
+  document.addEventListener("click", resetTimer);
+  document.addEventListener("keydown", resetTimer);
+  resetTimer(); // Démarrer le timer
+</script>
+  <script type="module" src="admin.js"></script>
+  <script>
+  // Gestion de la déconnexion
+  document.getElementById("logoutBtn").addEventListener("click", () => {
+    if (confirm("Voulez-vous vraiment vous déconnecter ?")) {
+      localStorage.removeItem("admin_logged_in");
+      window.location.href = "login.html";
+    }
+  });
+</script>
+</body>
+</html>O
