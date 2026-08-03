@@ -17,5 +17,6 @@ export const db = getFirestore(app);
 
 // Définition des collections
 export const COL_PRODUITS_1 = "produits_1";
-export const COL_PRODUITS_2 = "produits_2"; // Votre nouvelle collection
+export const COL_PRODUITS_2 = "produits_2"; 
 export const COL_COMMANDES = "commandes";
+export const COL_AVIS = "avis";

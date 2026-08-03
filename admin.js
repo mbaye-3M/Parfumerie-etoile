@@ -1,4 +1,4 @@
-import { db, COL_PRODUITS_1, COL_PRODUITS_2, COL_COMMANDES } from "./firebase-config.js";
+import { db, COL_PRODUITS_1, COL_PRODUITS_2, COL_COMMANDES, COL_AVIS } from "./firebase-config.js";
 import { 
   collection, 
   onSnapshot, 
@@ -531,6 +531,14 @@ function renderOrders() {
 
         <div class="order-footer">
           <span class="order-location"><i class="fa-solid fa-location-dot"></i> ${livraison.lieu || "—"}</span>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+    
+    <button class="review-request-btn" 
+            data-phone="${client.telephone || ''}" 
+            data-prenom="${client.nom ? client.nom.split(' ')[0] : 'Client'}"
+            title="Envoyer un WhatsApp pour demander un avis">
+      <i class="fab fa-whatsapp" style="color: #25D366; font-size: 1.2rem;"></i> Avis
+    </button>
           <button class="status-btn ${statut}" data-id="${id}" data-statut="${statut}">
             ${statut === "nouvelle" ? "Marquer comme traitée" : "Traitée ✓"}
           </button>
@@ -566,6 +574,30 @@ function renderOrders() {
       }
     });
   });
+  // À ajouter dans la fonction renderOrders(), après qa(".status-btn")
+qa(".review-request-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const phone = btn.dataset.phone;
+    const prenom = btn.dataset.prenom;
+    
+    // Vérifier si le numéro est valide
+    if (!phone || phone === "—") {
+      alert("Numéro de téléphone non disponible pour ce client.");
+      return;
+    }
+    
+    // Nettoyer le numéro (enlever les espaces, +, etc.)
+    const cleanPhone = phone.replace(/[^0-9]/g, '');
+    const lienAvis = "http://127.0.0.1/parfum/admin.html"; // À remplacer par votre URL réelle
+    
+    const message = encodeURIComponent(
+      `Bonjour ${prenom} ! 🌸\n\nMerci pour votre achat chez Parfumerie Étoile. Nous serions ravis de connaître votre avis sur le(s) produit(s) que vous avez testés.\n\nVotre retour est très important pour nous aider à nous améliorer.\n\n👉 Cliquez sur ce lien pour laisser votre avis : ${lienAvis}\n\nMerci d'avance pour votre précieux retour ! 🙏`
+    );
+    
+    // Ouvrir WhatsApp
+    window.open(`https://wa.me/${cleanPhone}?text=${message}`, '_blank');
+  });
+});
 }
 function updateBadge() {
   const nouvelles = Object.values(commandesCache).filter(o => (o.statut || "nouvelle") === "nouvelle").length;
@@ -611,6 +643,129 @@ window.addEventListener("DOMContentLoaded", () => {
   setupOptionsToggle();
   setupProductForm();
   setupOrderFilters();
+  setupAvisFilters();
   ecouterProduits();
   ecouterCommandes();
+  ecouterAvis();
 });
+// ==========================================================
+// GESTION DES AVIS (Admin)
+// ==========================================================
+let avisCache = {};
+let filtreAvisActuel = "tous";
+
+function ecouterAvis() {
+  onSnapshot(collection(db, COL_AVIS), (snap) => {
+    avisCache = {};
+    let enAttenteCount = 0;
+    
+    snap.forEach(d => {
+      const data = d.data();
+      avisCache[d.id] = { ...data, id: d.id };
+      if (!data.valide) enAttenteCount++;
+    });
+    
+    // Mettre à jour le badge
+    const badge = $("badge-avis");
+    if (enAttenteCount > 0) {
+      badge.style.display = "inline-block";
+      badge.innerText = String(enAttenteCount);
+    } else {
+      badge.style.display = "none";
+    }
+    
+    // Mettre à jour le compteur du filtre
+    const countEl = document.getElementById("count-en-attente");
+    if (countEl) countEl.innerText = enAttenteCount;
+    
+    renderAvis();
+  });
+}
+
+function renderAvis() {
+  const container = $("avis-list");
+  let ids = Object.keys(avisCache);
+  
+  // Filtrer
+  if (filtreAvisActuel === "en_attente") {
+    ids = ids.filter(id => !avisCache[id].valide);
+  } else if (filtreAvisActuel === "publies") {
+    ids = ids.filter(id => avisCache[id].valide);
+  }
+  
+  // Trier par date (plus récent d'abord)
+  ids.sort((a, b) => {
+    const dateA = avisCache[a].date ? avisCache[a].date.toDate() : new Date(0);
+    const dateB = avisCache[b].date ? avisCache[b].date.toDate() : new Date(0);
+    return dateB - dateA;
+  });
+  
+  if (ids.length === 0) {
+    container.innerHTML = '<p class="empty-msg">Aucun avis à afficher.</p>';
+    return;
+  }
+  
+  container.innerHTML = ids.map(id => {
+    const a = avisCache[id];
+    const statut = a.valide ? "publie" : "en_attente";
+    const dateStr = a.date ? formatDate(a.date) : "Date inconnue";
+    
+    return `
+      <div class="avis-card-admin ${statut}">
+        <div class="avis-header">
+          <div class="avis-note">${"⭐".repeat(a.note || 0)}</div>
+          <div class="avis-auteur">${a.nomComplet || a.prenom + " " + a.nom}</div>
+        </div>
+        <div class="avis-produit">📦 Produit : ${a.produit || "Non spécifié"}</div>
+        <div class="avis-commentaire">"${a.commentaire || "Aucun commentaire"}"</div>
+        <div class="avis-date">${dateStr}</div>
+        <div class="avis-actions">
+          ${!a.valide ? `
+            <button class="btn-publier" data-id="${id}">✅ Publier</button>
+            <button class="btn-refuser" data-id="${id}">❌ Refuser</button>
+          ` : `
+            <button class="btn-cacher" data-id="${id}">⬅️ Cacher</button>
+          `}
+        </div>
+      </div>
+    `;
+  }).join("");
+  
+  // Gestion des actions
+  document.querySelectorAll(".btn-publier").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      await updateDoc(doc(db, COL_AVIS, btn.dataset.id), { valide: true });
+    });
+  });
+  
+  document.querySelectorAll(".btn-refuser").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      if (confirm("Voulez-vous vraiment refuser cet avis ? Il sera supprimé.")) {
+        await deleteDoc(doc(db, COL_AVIS, btn.dataset.id));
+      }
+    });
+  });
+  
+  document.querySelectorAll(".btn-cacher").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      if (confirm("Voulez-vous vraiment cacher cet avis de la page publique ?")) {
+        await updateDoc(doc(db, COL_AVIS, btn.dataset.id), { valide: false });
+      }
+    });
+  });
+}
+
+function setupAvisFilters() {
+  document.querySelectorAll("[data-filter-avis]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-filter-avis]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      filtreAvisActuel = btn.dataset.filterAvis;
+      renderAvis();
+    });
+  });
+}
+
+// Appeler dans l'initialisation
+// ecouterAvis();
+// setupAvisFilters();

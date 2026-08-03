@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Donnez votre avis - Parfumerie Étoile</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Rouge+Script&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap');
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="avis.css">
+</head>
+<body>
+
+  <div class="avis-container">
+    <div class="avis-logo">Parfumerie Étoile</div>
+    <p class="avis-title">🌸 Partagez votre expérience avec nous !</p>
+    
+    <form id="avisForm">
+      <div class="form-group">
+        <label for="prenom">Votre prénom</label>
+        <input type="text" id="prenom" placeholder="Ex: Awa" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="nom">Votre nom</label>
+        <input type="text" id="nom" placeholder="Ex: Diop" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="produit">Produit(s) testé(s)</label>
+        <input type="text" id="produit" placeholder="Ex: Brume 60ml (MADIDI)" required>
+      </div>
+      
+      <div class="form-group">
+        <label>Votre note</label>
+        <div class="note-etoiles" id="noteContainer">
+          <i class="fa-regular fa-star" data-valeur="1"></i>
+          <i class="fa-regular fa-star" data-valeur="2"></i>
+          <i class="fa-regular fa-star" data-valeur="3"></i>
+          <i class="fa-regular fa-star" data-valeur="4"></i>
+          <i class="fa-regular fa-star" data-valeur="5"></i>
+        </div>
+        <input type="hidden" id="note" value="0">
+      </div>
+      
+      <div class="form-group">
+        <label for="commentaire">Votre commentaire</label>
+        <textarea id="commentaire" placeholder="Racontez-nous votre expérience avec ce produit..." required></textarea>
+      </div>
+      
+      <button type="submit" class="avis-btn" id="submitBtn">Envoyer mon avis</button>
+    </form>
+    
+    <div id="messageBox" class="message-box"></div>
+  </div>
+
+  <script type="module" src="avis.js"></script>
+</body>
+</html>

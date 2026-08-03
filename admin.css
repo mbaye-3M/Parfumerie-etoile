@@ -468,3 +468,105 @@ body {
   .form-row { grid-template-columns: 1fr; }
   .option-row { grid-template-columns: 1fr 90px 34px; }
 }
+/* --- Avis clients dans Admin --- */
+.avis-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.avis-card-admin {
+  background: #fafafa;
+  border: 1px solid #eee;
+  border-radius: 12px;
+  padding: 20px;
+  transition: 0.2s;
+}
+
+.avis-card-admin.en_attente {
+  border-left: 4px solid #ff9800;
+  background: #fff8e1;
+}
+
+.avis-card-admin.publie {
+  border-left: 4px solid #4caf50;
+}
+
+.avis-card-admin .avis-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.avis-card-admin .avis-note {
+  font-size: 1.5rem;
+  color: #ffc107;
+}
+
+.avis-card-admin .avis-auteur {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #333;
+}
+
+.avis-card-admin .avis-produit {
+  font-size: 0.85rem;
+  color: #757575;
+  margin-bottom: 8px;
+}
+
+.avis-card-admin .avis-commentaire {
+  font-size: 0.95rem;
+  color: #444;
+  font-style: italic;
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+.avis-card-admin .avis-date {
+  font-size: 0.75rem;
+  color: #999;
+}
+
+.avis-card-admin .avis-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.avis-card-admin .avis-actions button {
+  padding: 6px 16px;
+  border: none;
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.avis-card-admin .btn-publier {
+  background: #4caf50;
+  color: white;
+}
+
+.avis-card-admin .btn-publier:hover {
+  background: #388e3c;
+}
+
+.avis-card-admin .btn-refuser {
+  background: #e53935;
+  color: white;
+}
+
+.avis-card-admin .btn-refuser:hover {
+  background: #b71c1c;
+}
+
+.avis-card-admin .btn-cacher {
+  background: #ff9800;
+  color: white;
+}
+
+.avis-card-admin .btn-cacher:hover {
+  background: #e65100;
+}

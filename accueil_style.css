@@ -239,3 +239,61 @@ background: radial-gradient(circle at center, var(--primary-color) 0%, rgba(26,0
     max-width: 100%;
   }
 }
+/* Section Avis */
+.section-avis {
+  padding: 60px 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.avis-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 25px;
+  margin-top: 30px;
+}
+
+.avis-card-public {
+  background: var(--card-bg);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px;
+  padding: 25px;
+  text-align: left;
+  transition: all 0.3s ease;
+}
+
+.avis-card-public:hover {
+  transform: translateY(-5px);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.avis-card-public .avis-etoiles {
+  font-size: 1.2rem;
+  margin-bottom: 10px;
+}
+
+.avis-card-public .avis-commentaire {
+  font-size: 0.95rem;
+  font-style: italic;
+  line-height: 1.6;
+  color: #f0e6e6;
+  margin-bottom: 12px;
+}
+
+.avis-card-public .avis-client {
+  font-weight: 600;
+  color: var(--secondary-color);
+  text-align: right;
+}
+
+.avis-card-public .avis-produit {
+  font-size: 0.8rem;
+  color: #ffd1dc;
+  margin-bottom: 8px;
+}
+
+.avis-hidden {
+  display: none !important;
+}
